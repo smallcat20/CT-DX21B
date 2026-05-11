@@ -1,0 +1,65 @@
+1.
+	**** 凡有執行cubemx過後都需要修改如下 ********** 
+		
+	將rtc.c 的初始設定刪除(不用給定初始時間值)
+  刪除如下程式段落
+
+  /** Initialize RTC and set the Time and Date 
+  */
+  sTime.Hours = 0x0;
+  sTime.Minutes = 0x0;
+  sTime.Seconds = 0x0;
+  sTime.SubSeconds = 0x0;
+  sTime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
+  sTime.StoreOperation = RTC_STOREOPERATION_RESET;
+  if (HAL_RTC_SetTime(&hrtc, &sTime, RTC_FORMAT_BCD) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sDate.WeekDay = RTC_WEEKDAY_MONDAY;
+  sDate.Month = RTC_MONTH_JANUARY;
+  sDate.Date = 0x1;
+  sDate.Year = 0x0;
+
+  if (HAL_RTC_SetDate(&hrtc, &sDate, RTC_FORMAT_BCD) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  
+  
+ 2.刪除 user_diskio.c & app_fatfs.c 這 2 個程式
+ 
+ 3.
+    PB2     ------> SPI2_MISO
+    PB15     ------> SPI2_MOSI
+    PB8     ------> SPI2_SCK 
+    */
+    GPIO_InitStruct.Pin = GPIO_PIN_2|GPIO_PIN_8;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLUP ; // fixed   ===> 要手動修改
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF1_SPI2;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+    GPIO_InitStruct.Pin = GPIO_PIN_15;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLUP ; // fixed ===> 要手動修改
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Alternate = GPIO_AF0_SPI2;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+    
+    /*Configure GPIO pin : PtPin */
+ 		GPIO_InitStruct.Pin = SD_CS_Pin;
+ 		GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  	GPIO_InitStruct.Pull = GPIO_PULLUP; // fixed  ===> 要手動修改
+ 		GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW; 
+		HAL_GPIO_Init(SD_CS_GPIO_Port, &GPIO_InitStruct);
+		
+4. keil file 結構 Application/Fatfs/Target 
+   cubmx 產生的 ffconf.h 一定是 R0.12c版,所以一定要將它置換成(R0.15版所需的檔案 ffconf.h)
+
+5. keil file 結構 Middleware/Fatfs
+	 cubmx 產生的 ffconf.h 一定是 R0.12c版,所以一定要將它置換成(R0.15版所需的檔案 diskio.c , ff.c , ff_gen_drv.c )
+   
+		
+  
